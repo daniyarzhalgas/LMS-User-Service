@@ -24,6 +24,8 @@ public class SecurityConfig {
                                 auth
                                         .requestMatchers("/users/create").permitAll()
                                         .requestMatchers("/users/sign-in").permitAll()
+                                        .requestMatchers("/users/refresh-token").permitAll()
+                                        .requestMatchers("/api/home").permitAll()
                                         .anyRequest().authenticated()
                 )
                 .sessionManagement(

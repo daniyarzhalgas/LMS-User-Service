@@ -1,11 +1,10 @@
 package kz.bitlab.user_service.api;
 
-import kz.bitlab.user_service.dto.UserCreateDTO;
-import kz.bitlab.user_service.dto.UserResetPasswordDTO;
-import kz.bitlab.user_service.dto.UserSignInDTO;
+import kz.bitlab.user_service.dto.*;
 import kz.bitlab.user_service.service.KeyCloakService;
 import kz.bitlab.user_service.utils.UserUtils;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.keycloak.representations.idm.UserRepresentation;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+@Slf4j
 @RestController
 @RequestMapping("/users")
 @RequiredArgsConstructor
@@ -23,13 +23,14 @@ public class UserController {
     private final KeyCloakService keyCloakService;
 
     @PostMapping("/create")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN')")
     public UserRepresentation createUser(@RequestBody UserCreateDTO userCreateDTO) {
+        log.info(userCreateDTO.getUsername());
         return keyCloakService.createUser(userCreateDTO);
     }
 
     @PostMapping("sign-in")
-    public String signIn(@RequestBody UserSignInDTO userSignInDTO) {
+    public AuthenticationResponse signIn(@RequestBody UserSignInDTO userSignInDTO) {
         return keyCloakService.signIn(userSignInDTO);
     }
 
@@ -48,5 +49,10 @@ public class UserController {
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error on changing password");
         }
+    }
+
+    @PostMapping("/refresh-token")
+    public AuthenticationResponse refreshToken(@RequestBody RefreshTokenDto refreshTokenDto){
+        return keyCloakService.refreshToken(refreshTokenDto.getRefreshToken());
     }
 }
